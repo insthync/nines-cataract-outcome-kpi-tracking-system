@@ -4,8 +4,8 @@ Updated: 2026-12-27 (Asia/Bangkok)
 
 ## Production service — 2026-12-27
 
-- The Linux deployment runs as the systemd service `cataract-kpi` (enabled at boot, restarts on failure). It calls `scripts/start-pocketbase.sh --http 127.0.0.1:8091 --skip-download` through Bash. Do not also start the app by hand: two copies would conflict. Clean restart verified; a full server reboot and a forced crash were not tested.
-- Update procedure: `systemctl stop cataract-kpi`; copy the whole `pocketbase/pb_data` folder to a private backup location; `git checkout -- scripts` to drop permission-only edits (use `git diff` first if real edits are possible); `git pull --ff-only`; `systemctl start cataract-kpi`. Starting applies pending migrations.
+- The Linux deployment runs as the systemd service `9-cataract-kpi` (enabled at boot, restarts on failure). It calls `scripts/start-pocketbase.sh --http 127.0.0.1:8091 --skip-download` through Bash. Do not also start the app by hand: two copies would conflict. Clean restart verified; a full server reboot and a forced crash were not tested.
+- Update procedure: `systemctl stop 9-cataract-kpi`; copy the whole `pocketbase/pb_data` folder to a private backup location; `git pull --ff-only`; `systemctl start 9-cataract-kpi`. Starting applies pending migrations.
 - This supersedes older notes below that say no production deployment exists. Scheduled backups are still not set up.
 
 ## Viewer query guard — 2026-12-27
