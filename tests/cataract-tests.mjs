@@ -25,6 +25,20 @@ export async function runCataract({request,check,accounts,su,password,base}) {
     const result=await request(`${cases}/${id}`,'GET',undefined,token);check(result.status===200,`${role} reads case`);
     if(role==='viewer')check(result.data.patient_name==='ปกปิดชื่อผู้ป่วย'&&!result.data.hn.includes('TEST')&&!Object.hasOwn(result.data,'notes'),'viewer API masks identifiers');
   }
+  // Viewers must not recover masked identifiers by observing which rows match.
+  const list=(collection,query,token)=>request(collection+'?'+new URLSearchParams(query),'GET',undefined,token);
+  for(const filter of ['hn~"TEST"','patient_name~"ผู้ป่วย"','notes=""','surgeon!=""'])check((await list(cases,{filter},viewer)).status===403,`viewer filter blocked: ${filter}`);
+  for(const sort of ['hn','-patient_name','id,notes','@random'])check((await list(cases,{sort},viewer)).status===403,`viewer sort blocked: ${sort}`);
+  check((await list(cases,{filter:'hn~"TEST"'})).status===403,'guest filter blocked');
+  check((await list(targets,{filter:'@collection.cases.hn~"TEST"'},viewer)).status>=400,'viewer cross-collection filter blocked');
+  const viewerList=await list(cases,{perPage:500,page:1,sort:'id'},viewer);check(viewerList.status===200&&viewerList.data.totalItems===1,'viewer application list query still works');
+  for(const token of [editor,admin])check((await list(cases,{filter:'hn~"TEST"',sort:'-hn'},token)).data.totalItems===1,'editor/admin filter still works');
+  const stream=await fetch(base+'/api/realtime'),reader=stream.body.getReader();
+  const clientId=JSON.parse(new TextDecoder().decode((await reader.read()).value).match(/data:(.*)/)[1]).clientId;
+  const topic='cases/*?options='+encodeURIComponent(JSON.stringify({query:{filter:'hn~"TEST"'}}));
+  check((await request('/api/realtime','POST',{clientId,subscriptions:[topic]},viewer)).status===403,'viewer realtime filter blocked');
+  check((await request('/api/realtime','POST',{clientId,subscriptions:['cases/*']},viewer)).status===204,'viewer plain realtime subscription allowed');
+  await reader.cancel();
   for(const [method,body] of [['PATCH',{surgeon:'changed',revision:1}],['DELETE',undefined]])check((await request(`${cases}/${id}`,method,body,viewer)).status>=400,`viewer ${method} denied`);
   check((await request(`${cases}/${id}`,'DELETE',undefined,editor)).status>=400,'editor delete denied');
   check((await request(`${cases}/${id}`,'DELETE',undefined,admin)).status>=400,'hard delete denied; admin archive instead');

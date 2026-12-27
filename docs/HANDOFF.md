@@ -1,6 +1,13 @@
 # Handoff
 
-Updated: 2026-09-26 (Asia/Bangkok)
+Updated: 2026-12-27 (Asia/Bangkok)
+
+## Viewer query guard — 2026-12-27
+
+- Case list filters/sorts and realtime subscription options are now limited to editor/admin roles, so masked fields cannot be queried by viewers. Plain viewer lists (`sort=id`), used by the application, are unchanged. Hook-only change: no migration, frontend or permission-role change.
+- Confirmed the static web root is still only `public/`: database, Git metadata, scripts and encoded traversal paths return 404.
+- Temporary-database integration suite: **228 assertions PASS**; the new viewer filter check fails without the hook. Upgrade migration test, JS/PowerShell/Bash syntax and git diff --check passed. No real `pb_data` accessed. No browser check, because the UI is unchanged.
+- Restart PocketBase after updating so the hook is loaded.
 
 ## Illustrated Thai user guide — 2026-09-26
 

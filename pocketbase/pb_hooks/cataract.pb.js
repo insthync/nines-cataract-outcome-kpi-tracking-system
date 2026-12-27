@@ -105,3 +105,20 @@ onRecordEnrich((e) => {
   }
   e.next();
 }, "cases");
+
+// Masked output is not enough: a filter or sort on hn, patient_name or notes would reveal the hidden
+// values through which rows match. Only roles that see unmasked cases may query by field.
+onRecordsListRequest((e) => {
+  const role = e.auth ? e.auth.getString("role") : "";
+  if (!e.hasSuperuserAuth() && !["editor", "admin"].includes(role)) {
+    const { filter, sort } = e.requestInfo().query;
+    if (filter || (sort && !/^[-+]?id$/.test(sort))) throw new ForbiddenError("สิทธิ์ผู้ชมไม่สามารถกรองหรือเรียงข้อมูลผ่าน API ได้");
+  }
+  e.next();
+}, "cases");
+// Realtime topics accept the same filter inside their options, so close that path too.
+onRealtimeSubscribeRequest((e) => {
+  const role = e.auth ? e.auth.getString("role") : "";
+  if (!e.hasSuperuserAuth() && !["editor", "admin"].includes(role) && Array.from(e.subscriptions).some(topic => String(topic).includes("?"))) throw new ForbiddenError("สิทธิ์ผู้ชมไม่สามารถกำหนดตัวกรอง realtime ได้");
+  e.next();
+});

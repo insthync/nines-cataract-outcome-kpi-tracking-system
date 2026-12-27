@@ -21,7 +21,7 @@ Request hooks whitelist writable fields and stamp actor IDs. Model hooks validat
 
 Every case PATCH must include its current integer `revision`. Model update compares the stored revision again inside the same write transaction and increments it. Conflicting/stale requests return 409. The case/action/target write and its audit commit together; validation failures and rejected writes do not generate success audits. CQI and target updates do not have the case revision protocol; they use last-write behavior.
 
-Viewer responses mask HN to its last two characters, replace patient name, and omit notes in `onRecordEnrich`, including default list/detail responses. Dashboard/reports display aggregates without identities for all roles.
+Viewer responses mask HN to its last two characters, replace patient name, and omit notes in `onRecordEnrich`, including default list/detail responses. Because API filters run on stored values before masking, `onRecordsListRequest` returns 403 when a non-editor/admin sends a filter or a sort other than `id` on cases, and `onRealtimeSubscribeRequest` rejects their subscriptions with options. The application loads viewer data with `sort=id` only. Dashboard/reports display aggregates without identities for all roles.
 
 ## Frontend and calculations
 
